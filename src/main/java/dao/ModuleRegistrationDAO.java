@@ -4,7 +4,12 @@ import main.java.model.ModuleRegistration;
 import java.util.List;
 
 public interface ModuleRegistrationDAO {
-    void registerStudentToModule(String studentId, String moduleCode);
-    void enterMark(String studentId, String moduleCode, double mark);
-    List<ModuleRegistration> getStudentResults(String studentId);
+    // registers an enrolled student to a specific module.
+    void registerStudentToModule(int enrolmentId, String moduleCode, int year);
+
+    // allows a lecturer to enter or update a mark for a student's module.
+    void enterMark(int enrolmentId, String moduleCode, int mark);
+
+    // retrieves all module registrations for a given enrolment.
+    List<ModuleRegistration> getRegistrationsByEnrolment(int enrolmentId);
 }

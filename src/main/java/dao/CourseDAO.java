@@ -1,0 +1,12 @@
+package main.java.dao;
+
+import main.java.model.Course;
+import java.util.List;
+
+public interface CourseDAO {
+    // saves a new course in the database.
+    void saveCourse(Course course);
+
+    // retrieves all registered courses.
+    List<Course> getAllCourses();
+}
