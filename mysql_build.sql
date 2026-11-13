@@ -1,3 +1,6 @@
+CREATE DATABASE IF NOT EXISTS student_marks_db;
+USE student_marks_db;
+
 CREATE TABLE Student (
     student_ID INT PRIMARY KEY,
     first_name VARCHAR(255),
