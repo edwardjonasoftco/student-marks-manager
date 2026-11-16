@@ -4,6 +4,7 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.Updates;
+import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
 
 import main.java.dao.ModuleRegistrationDAO;
@@ -15,10 +16,14 @@ import java.util.List;
 public class ModuleRegistrationDAOMongoDB implements ModuleRegistrationDAO {
 
     private final MongoCollection<Document> moduleRegistrations;
+    private final MongoCollection<Document> enrolments;
+    private final MongoCollection<Document> moduleDeliveries;
 
     public ModuleRegistrationDAOMongoDB() {
         moduleRegistrations = MongoConnectionManager.getInstance().getDatabase()
                 .getCollection("moduleRegistrations");
+        enrolments = MongoConnectionManager.getInstance().getDatabase().getCollection("enrolments");
+        moduleDeliveries = MongoConnectionManager.getInstance().getDatabase().getCollection("moduleDeliveries");
     }
 
     @Override
@@ -35,17 +40,41 @@ public class ModuleRegistrationDAOMongoDB implements ModuleRegistrationDAO {
     }
 
     @Override
-    public void enterMark(int enrolmentId, String moduleCode, int mark) {
+    public void enterMark(int lecturerId, int studentId, String moduleCode, int mark) {
         try {
-            moduleRegistrations.updateOne(
+            List<Integer> enrolmentIds = new ArrayList<>();
+            for (Document enrolment : enrolments.find(Filters.eq("studentId", studentId))) {
+                enrolmentIds.add(enrolment.getInteger("enrolmentId"));
+            }
+            if (enrolmentIds.isEmpty()) {
+                throw new IllegalStateException("No enrolment found for student " + studentId);
+            }
+            List<Integer> deliveryYears = new ArrayList<>();
+            for (Document delivery : moduleDeliveries.find(Filters.and(
+                    Filters.eq("lecturerId", lecturerId),
+                    Filters.eq("moduleCode", moduleCode)
+            ))) {
+                deliveryYears.add(delivery.getInteger("year"));
+            }
+            if (deliveryYears.isEmpty()) {
+                throw new IllegalStateException("Lecturer " + lecturerId + " does not deliver module "
+                        + moduleCode + " for student " + studentId);
+            }
+            UpdateResult result = moduleRegistrations.updateMany(
                     Filters.and(
-                            Filters.eq("enrolmentId", enrolmentId),
-                            Filters.eq("moduleCode", moduleCode)
+                            Filters.in("enrolmentId", enrolmentIds),
+                            Filters.eq("moduleCode", moduleCode),
+                            Filters.in("year", deliveryYears)
                     ),
                     Updates.set("mark", mark)
             );
+            if (result.getMatchedCount() == 0) {
+                throw new IllegalStateException("No registration found for student " + studentId
+                        + " and module " + moduleCode);
+            }
         } catch (RuntimeException exception) {
-            throw new IllegalStateException("Unable to enter mark for enrolment " + enrolmentId
+            throw new IllegalStateException("Unable to enter mark for lecturer " + lecturerId
+                    + ", student " + studentId
                     + " and module " + moduleCode, exception);
         }
     }

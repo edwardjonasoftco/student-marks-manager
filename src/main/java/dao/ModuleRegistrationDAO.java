@@ -8,7 +8,7 @@ public interface ModuleRegistrationDAO {
     void registerStudentToModule(int enrolmentId, String moduleCode, int year);
 
     // allows a lecturer to enter or update a mark for a student's module.
-    void enterMark(int enrolmentId, String moduleCode, int mark);
+    void enterMark(int lecturerId, int studentId, String moduleCode, int mark);
 
     // retrieves all module registrations for a given enrolment.
     List<ModuleRegistration> getRegistrationsByEnrolment(int enrolmentId);
