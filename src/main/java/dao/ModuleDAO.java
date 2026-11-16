@@ -1,4 +1,13 @@
 package main.java.dao;
 
-public class ModuleDAO {
+import main.java.model.Module;
+
+import java.util.List;
+
+public interface ModuleDAO {
+    void saveModule(Module module);
+
+    Module getModuleByCode(String moduleCode);
+
+    List<Module> getAllModules();
 }
