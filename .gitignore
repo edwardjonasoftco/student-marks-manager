@@ -26,5 +26,10 @@ bin/
 ### VS Code ###
 .vscode/
 
+### Local database configuration ###
+.env
+.env.*
+*local.properties
+
 ### Mac OS ###
 .DS_Store

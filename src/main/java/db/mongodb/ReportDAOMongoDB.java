@@ -44,7 +44,7 @@ public class ReportDAOMongoDB implements ReportDAO {
                         registration.getInteger("enrolmentId"),
                         registration.getString("moduleCode"),
                         registration.getInteger("year"),
-                        valueOrZero(registration, "mark")
+                        registration.getInteger("mark")
                 ));
             }
             return results;
@@ -68,7 +68,8 @@ public class ReportDAOMongoDB implements ReportDAO {
 
             Map<ReportKey, Set<Integer>> passedStudents = new HashMap<>();
             for (Document registration : moduleRegistrations.find()) {
-                if (valueOrZero(registration, "mark") < 40) {
+                Integer mark = registration.getInteger("mark");
+                if (mark == null || mark < 40) {
                     continue;
                 }
 
@@ -118,11 +119,6 @@ public class ReportDAOMongoDB implements ReportDAO {
         } catch (RuntimeException exception) {
             throw new IllegalStateException("Unable to retrieve the course pass report", exception);
         }
-    }
-
-    private static int valueOrZero(Document document, String field) {
-        Integer value = document.getInteger(field);
-        return value == null ? 0 : value;
     }
 
     private record ReportKey(int courseId, String academicYear) {

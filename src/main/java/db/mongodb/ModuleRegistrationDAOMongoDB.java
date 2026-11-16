@@ -61,7 +61,7 @@ public class ModuleRegistrationDAOMongoDB implements ModuleRegistrationDAO {
                         document.getInteger("enrolmentId"),
                         document.getString("moduleCode"),
                         document.getInteger("year"),
-                        mark == null ? 0 : mark
+                    mark
                 ));
             }
             return result;

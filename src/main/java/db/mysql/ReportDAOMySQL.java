@@ -35,7 +35,7 @@ public class ReportDAOMySQL implements ReportDAO {
                             resultSet.getInt("enrolment_id"),
                             resultSet.getString("module_code"),
                             resultSet.getInt("year"),
-                            resultSet.getInt("mark")
+                                resultSet.getObject("mark", Integer.class)
                     ));
                 }
             }

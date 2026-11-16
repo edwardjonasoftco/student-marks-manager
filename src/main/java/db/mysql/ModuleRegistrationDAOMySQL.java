@@ -76,11 +76,12 @@ public class ModuleRegistrationDAOMySQL implements ModuleRegistrationDAO {
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     // map each database row to a module registration object
+                    Integer mark = resultSet.getObject("mark", Integer.class);
                     registrations.add(new ModuleRegistration(
                             resultSet.getInt("enrolment_id"),
                             resultSet.getString("module_code"),
                             resultSet.getInt("year"),
-                            resultSet.getInt("mark")
+                            mark
                     ));
                 }
             }
