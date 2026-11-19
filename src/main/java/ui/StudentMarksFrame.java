@@ -1,36 +1,21 @@
 package main.java.ui;
 
-import main.java.dao.CourseDAO;
-import main.java.dao.EnrolmentDAO;
-import main.java.dao.LecturerDAO;
-import main.java.dao.ModuleDAO;
-import main.java.dao.ModuleRegistrationDAO;
-import main.java.dao.ReportDAO;
-import main.java.dao.StudentDAO;
 import main.java.model.Course;
 import main.java.model.Enrolment;
 import main.java.model.Lecturer;
 import main.java.model.Module;
 import main.java.model.ModuleRegistration;
 import main.java.model.Student;
-import main.java.service.DAOFactory;
+import main.java.service.StudentMarksService;
 
 import javax.swing.*;
 import java.awt.*;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 public class StudentMarksFrame extends JFrame {
 
-    private DAOFactory daoFactory;
-    private StudentDAO studentDAO;
-    private CourseDAO courseDAO;
-    private ModuleDAO moduleDAO;
-    private LecturerDAO lecturerDAO;
-    private EnrolmentDAO enrolmentDAO;
-    private ModuleRegistrationDAO registrationDAO;
-    private ReportDAO reportDAO;
+    private StudentMarksService service;
 
     private final JLabel statusLabel = new JLabel();
     private final JComboBox<String> backendSelector = new JComboBox<>(new String[]{"MySQL", "MongoDB"});
@@ -102,14 +87,13 @@ public class StudentMarksFrame extends JFrame {
         addField(studentForm, "date of birth", dob);
         JButton saveStudent = new JButton("save student");
         saveStudent.addActionListener(event -> runAction(() -> {
-            LocalDate date = dob.getText().isBlank() ? null : LocalDate.parse(dob.getText().trim());
-            studentDAO.saveStudent(new Student(
+            service.registerStudent(
                     parseInt(studentId, "student id"),
                     firstName.getText().trim(),
                     lastName.getText().trim(),
                     email.getText().trim(),
-                    date
-            ));
+                    dob.getText()
+            );
         }, this::refreshSelectors, "student saved"));
         addButton(studentForm, saveStudent);
 
@@ -121,12 +105,12 @@ public class StudentMarksFrame extends JFrame {
         addField(enrolmentForm, "course id", courseSelector);
         addField(enrolmentForm, "academic year", academicYear);
         JButton saveEnrolment = new JButton("save enrolment");
-        saveEnrolment.addActionListener(event -> runAction(() -> enrolmentDAO.saveEnrolment(new Enrolment(
+        saveEnrolment.addActionListener(event -> runAction(() -> service.createEnrolment(
                 parseInt(enrolmentId, "enrolment id"),
                 selectedInt(enrolmentStudentSelector, "student id"),
                 selectedInt(courseSelector, "course id"),
                 academicYear.getText().trim()
-        )), () -> refreshSelectors(), "enrolment saved"));
+        ), () -> refreshSelectors(), "enrolment saved"));
         addButton(enrolmentForm, saveEnrolment);
 
         panel.add(studentForm);
@@ -143,7 +127,7 @@ public class StudentMarksFrame extends JFrame {
         addField(form, "year", year);
 
         JButton register = new JButton("register module");
-        register.addActionListener(event -> runAction(() -> registrationDAO.registerStudentToModule(
+        register.addActionListener(event -> runAction(() -> service.registerStudentToModule(
                 selectedInt(registrationEnrolmentSelector, "enrolment id"),
                 selectedString(registrationModuleSelector, "module code"),
                 parseInt(year, "year")
@@ -163,15 +147,11 @@ public class StudentMarksFrame extends JFrame {
 
         JButton saveMark = new JButton("save mark");
         saveMark.addActionListener(event -> runAction(() -> {
-            int value = parseInt(mark, "mark");
-            if (value < 0 || value > 100) {
-                throw new IllegalArgumentException("mark must be between 0 and 100");
-            }
-            registrationDAO.enterMark(
+            service.enterMark(
                     selectedInt(markLecturerSelector, "lecturer id"),
                     selectedInt(markStudentSelector, "student id"),
                     selectedString(markModuleSelector, "module code"),
-                    value
+                    parseInt(mark, "mark")
             );
         }, "mark saved"));
         addButton(form, saveMark);
@@ -203,7 +183,7 @@ public class StudentMarksFrame extends JFrame {
 
     private void showStudentReport() {
         // display results for the selected student
-        List<ModuleRegistration> results = reportDAO.getStudentResults(
+        List<ModuleRegistration> results = service.getStudentResults(
                 selectedInt(reportStudentSelector, "student id")
         );
         StringBuilder output = new StringBuilder();
@@ -221,7 +201,7 @@ public class StudentMarksFrame extends JFrame {
 
     private void showCourseReport() {
         // display the course pass summary
-        List<Map<String, Object>> report = reportDAO.getCoursePassReport();
+        List<Map<String, Object>> report = service.getCoursePassReport();
         StringBuilder output = new StringBuilder();
         output.append(String.format("%-10s %-35s %-18s %-15s%n",
                 "course id", "course name", "academic year", "students passed"));
@@ -249,16 +229,9 @@ public class StudentMarksFrame extends JFrame {
     }
 
     private void setBackend(String backend) {
-        // create the dao set for one database backend
+        // create the application service for one database backend
         try {
-            daoFactory = DAOFactory.forBackend(backend.toLowerCase());
-            studentDAO = daoFactory.studentDAO();
-            courseDAO = daoFactory.courseDAO();
-            moduleDAO = daoFactory.moduleDAO();
-            lecturerDAO = daoFactory.lecturerDAO();
-            enrolmentDAO = daoFactory.enrolmentDAO();
-            registrationDAO = daoFactory.registrationDAO();
-            reportDAO = daoFactory.reportDAO();
+            service = StudentMarksService.forBackend(backend.toLowerCase());
             statusLabel.setText("connected to " + backend.toLowerCase());
             if (selectorsReady) {
                 refreshSelectors();
@@ -320,20 +293,20 @@ public class StudentMarksFrame extends JFrame {
 
     private void refreshSelectors() {
         try {
-            replaceItems(enrolmentStudentSelector, studentDAO.getAllStudents().stream()
+            replaceItems(enrolmentStudentSelector, service.getAllStudents().stream()
                     .map(Student::getStudentId).toList());
-            replaceItems(reportStudentSelector, studentDAO.getAllStudents().stream()
+            replaceItems(reportStudentSelector, service.getAllStudents().stream()
                     .map(Student::getStudentId).toList());
-            replaceItems(courseSelector, courseDAO.getAllCourses().stream()
+            replaceItems(courseSelector, service.getAllCourses().stream()
                     .map(Course::getCourseId).toList());
-            List<Integer> enrolmentIds = enrolmentDAO.getAllEnrolments().stream()
+            List<Integer> enrolmentIds = service.getAllEnrolments().stream()
                     .map(Enrolment::getEnrolmentId).toList();
             replaceItems(registrationEnrolmentSelector, enrolmentIds);
-            List<String> moduleCodes = moduleDAO.getAllModules().stream()
+            List<String> moduleCodes = service.getAllModules().stream()
                     .map(Module::getModuleCode).toList();
-            replaceItems(markStudentSelector, studentDAO.getAllStudents().stream()
+            replaceItems(markStudentSelector, service.getAllStudents().stream()
                     .map(Student::getStudentId).toList());
-            replaceItems(markLecturerSelector, lecturerDAO.getAllLecturers().stream()
+            replaceItems(markLecturerSelector, service.getAllLecturers().stream()
                     .map(Lecturer::getLecturerId).toList());
             replaceItems(registrationModuleSelector, moduleCodes);
             replaceItems(markModuleSelector, moduleCodes);

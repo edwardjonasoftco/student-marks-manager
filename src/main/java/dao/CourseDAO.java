@@ -9,4 +9,7 @@ public interface CourseDAO {
 
     // retrieves all registered courses.
     List<Course> getAllCourses();
+
+    // checks whether a module belongs to a course.
+    boolean hasModule(int courseId, String moduleCode);
 }

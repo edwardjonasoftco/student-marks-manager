@@ -1,6 +1,7 @@
 package main.java.db.mongodb;
 
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Sorts;
 import org.bson.Document;
 
@@ -13,9 +14,11 @@ import java.util.List;
 public class CourseDAOMongoDB implements CourseDAO {
 
     private final MongoCollection<Document> courses;
+    private final MongoCollection<Document> courseModules;
 
     public CourseDAOMongoDB() {
         courses = MongoConnectionManager.getInstance().getDatabase().getCollection("courses");
+        courseModules = MongoConnectionManager.getInstance().getDatabase().getCollection("courseModules");
     }
 
     @Override
@@ -43,6 +46,19 @@ public class CourseDAOMongoDB implements CourseDAO {
             return result;
         } catch (RuntimeException exception) {
             throw new IllegalStateException("Unable to retrieve courses", exception);
+        }
+    }
+
+    @Override
+    public boolean hasModule(int courseId, String moduleCode) {
+        try {
+            return courseModules.find(Filters.and(
+                    Filters.eq("courseId", courseId),
+                    Filters.eq("moduleCode", moduleCode)
+            )).first() != null;
+        } catch (RuntimeException exception) {
+            throw new IllegalStateException("Unable to verify module " + moduleCode
+                    + " for course " + courseId, exception);
         }
     }
 }

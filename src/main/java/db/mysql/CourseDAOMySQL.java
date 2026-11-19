@@ -60,4 +60,25 @@ public class CourseDAOMySQL implements CourseDAO {
             throw new IllegalStateException("Unable to retrieve courses", exception);
         }
     }
+
+    @Override
+    public boolean hasModule(int courseId, String moduleCode) {
+        String sql = """
+                SELECT 1
+                FROM Course_Module
+                WHERE course_id = ? AND module_code = ?
+                """;
+
+        try (Connection connection = MySQLConnectionManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, courseId);
+            statement.setString(2, moduleCode);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next();
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to verify module " + moduleCode
+                    + " for course " + courseId, exception);
+        }
+    }
 }

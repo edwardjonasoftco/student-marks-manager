@@ -73,6 +73,11 @@ public class StudentMarksService {
         if (moduleDAO.getModuleByCode(code) == null) {
             throw new IllegalArgumentException("module " + code + " does not exist");
         }
+        Enrolment enrolment = enrolmentDAO.getEnrolmentById(enrolmentId);
+        if (!courseDAO.hasModule(enrolment.getCourseId(), code)) {
+            throw new IllegalArgumentException("module " + code
+                    + " is not part of course " + enrolment.getCourseId());
+        }
         registrationDAO.registerStudentToModule(enrolmentId, code, year);
     }
 
