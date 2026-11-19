@@ -16,6 +16,7 @@ import java.util.Map;
 
 public class StudentMarksFrame extends JFrame {
 
+    // application-wide colour palette
     private static final Color BACKGROUND = new Color(245, 247, 250);
     private static final Color CARD_BACKGROUND = Color.WHITE;
     private static final Color PRIMARY = new Color(35, 83, 145);
@@ -25,6 +26,7 @@ public class StudentMarksFrame extends JFrame {
 
     private StudentMarksService service;
 
+    //  UI components that need to be updated when the backend changes
     private final JLabel statusLabel = new JLabel();
     private final JComboBox<String> backendSelector = new JComboBox<>(new String[]{"MySQL", "MongoDB"});
     private final JComboBox<Integer> enrolmentStudentSelector = new JComboBox<>();
@@ -38,6 +40,7 @@ public class StudentMarksFrame extends JFrame {
     private final JComboBox<Integer> reportStudentSelector = new JComboBox<>();
     private boolean selectorsReady;
 
+    // create the main application window
     public StudentMarksFrame() {
         super("Student Marks Manager");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -52,6 +55,7 @@ public class StudentMarksFrame extends JFrame {
         refreshSelectors();
     }
 
+    // build the header with the backend selector and application title
     private JPanel buildHeader() {
         JPanel header = new JPanel(new BorderLayout(12, 0));
         header.setBackground(PRIMARY_DARK);
@@ -78,6 +82,7 @@ public class StudentMarksFrame extends JFrame {
         return header;
     }
 
+    // build the main tabbed interface for the application
     private JTabbedPane buildTabs() {
         // group the application workflows into tabs
         JTabbedPane tabs = new JTabbedPane();
@@ -91,12 +96,14 @@ public class StudentMarksFrame extends JFrame {
         return tabs;
     }
 
+    // build the student and enrolment entry forms
     private JPanel buildEnrolmentTab() {
         // create student and enrolment entry forms
         JPanel panel = new JPanel(new GridLayout(1, 2, 12, 0));
         panel.setBackground(BACKGROUND);
         panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
+        // create the student entry form with placeholder text for each field for guidance
         JTextField studentId = hintField("1001");
         JTextField firstName = hintField("Ada");
         JTextField lastName = hintField("Lovelace");
@@ -141,6 +148,7 @@ public class StudentMarksFrame extends JFrame {
         return panel;
     }
 
+    // build the module registration form
     private JPanel buildRegistrationTab() {
         // create the module registration form
         JPanel form = createForm("register student on module");
@@ -217,6 +225,7 @@ public class StudentMarksFrame extends JFrame {
                 selectedInt(reportStudentSelector, "student id")
         );
         StringBuilder output = new StringBuilder();
+        // display the report header and column labels
         output.append(String.format("%-12s %-12s %-8s %-10s%n", "enrolment", "module", "year", "mark"));
         output.append("-".repeat(48)).append('\n');
         for (ModuleRegistration result : results) {
@@ -272,6 +281,7 @@ public class StudentMarksFrame extends JFrame {
         }
     }
 
+    // build a titled form panel
     private JPanel createForm(String title) {
         JPanel form = new JPanel(new GridBagLayout());
         form.setBackground(CARD_BACKGROUND);
@@ -291,6 +301,7 @@ public class StudentMarksFrame extends JFrame {
         return new HintTextField(hint);
     }
 
+    // create a text field that displays example text when empty
     private static class HintTextField extends JTextField {
         private static final long serialVersionUID = 1L;
         private final String hint;
@@ -334,6 +345,7 @@ public class StudentMarksFrame extends JFrame {
         form.add(field, constraints);
     }
 
+    // refresh the values in all selectors from the database
     private void refreshSelectors() {
         try {
             replaceItems(enrolmentStudentSelector, service.getAllStudents().stream()
@@ -358,6 +370,7 @@ public class StudentMarksFrame extends JFrame {
         }
     }
 
+    // replace the items in a selector with new values
     private <T> void replaceItems(JComboBox<T> selector, List<T> values) {
         selector.removeAllItems();
         for (T value : values) {
@@ -365,6 +378,7 @@ public class StudentMarksFrame extends JFrame {
         }
     }
 
+    // get the selected value from a selector and throw an error if nothing is selected
     private int selectedInt(JComboBox<Integer> selector, String name) {
         Integer value = (Integer) selector.getSelectedItem();
         if (value == null) {
@@ -373,6 +387,7 @@ public class StudentMarksFrame extends JFrame {
         return value;
     }
 
+    // get the selected value from a selector and throw an error if nothing is selected
     private String selectedString(JComboBox<String> selector, String name) {
         String value = (String) selector.getSelectedItem();
         if (value == null || value.isBlank()) {
@@ -381,6 +396,7 @@ public class StudentMarksFrame extends JFrame {
         return value;
     }
 
+    // add a button to a form with styling and spacing
     private void addButton(JPanel form, JButton button) {
         styleButton(button);
         GridBagConstraints constraints = new GridBagConstraints();
@@ -391,6 +407,7 @@ public class StudentMarksFrame extends JFrame {
         form.add(button, constraints);
     }
 
+    // wrap a form in a panel with padding and a background colour
     private JPanel wrap(JPanel content) {
         JPanel wrapper = new JPanel(new BorderLayout());
         wrapper.setBackground(BACKGROUND);
@@ -425,6 +442,7 @@ public class StudentMarksFrame extends JFrame {
         }
     }
 
+    // show a user-friendly error message for a failed action
     private void showError(RuntimeException exception) {
         Throwable cause = exception.getCause();
         String message = exception.getMessage() == null
@@ -436,6 +454,7 @@ public class StudentMarksFrame extends JFrame {
         JOptionPane.showMessageDialog(this, message, "operation failed", JOptionPane.ERROR_MESSAGE);
     }
 
+    // style a button with the colour palette
     private void styleButton(JButton button) {
         button.setUI(new BasicButtonUI());
         button.setForeground(Color.WHITE);

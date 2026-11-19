@@ -3,8 +3,9 @@ package main.java.ui;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
+// entry point for the application
 public class Application {
-
+    // launch the user interface on the event dispatch thread
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             try {

@@ -17,7 +17,7 @@ public class StudentMarksService {
     private final ModuleRegistrationDAO registrationDAO;
     private final ReportDAO reportDAO;
 
-    // wire the database-specific daos behind the application service
+    // wire the databases daos behind the application service
     public StudentMarksService(DAOFactory daoFactory) {
         studentDAO = daoFactory.studentDAO();
         courseDAO = daoFactory.courseDAO();
@@ -101,6 +101,7 @@ public class StudentMarksService {
         registrationDAO.enterMark(lecturerId, studentId, code, mark);
     }
 
+    // retrieve all records of a given type from the database
     public List<Student> getAllStudents() {
         return studentDAO.getAllStudents();
     }

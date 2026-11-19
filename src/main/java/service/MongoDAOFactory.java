@@ -3,6 +3,7 @@ package main.java.service;
 import main.java.dao.*;
 import main.java.db.mongodb.*;
 
+// concrete factory for MongoDB database backend
 public class MongoDAOFactory implements DAOFactory {
 
     @Override
