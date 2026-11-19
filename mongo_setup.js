@@ -7,7 +7,7 @@ db.modules.createIndex({ moduleCode: 1 }, { unique: true });
 db.lecturers.createIndex({ lecturerId: 1 }, { unique: true });
 db.enrolments.createIndex({ enrolmentId: 1 }, { unique: true });
 db.courseModules.createIndex({ courseId: 1, moduleCode: 1 }, { unique: true });
-db.moduleDelivery.createIndex({ lecturerId: 1, moduleCode: 1 }, { unique: true });
+db.moduleDeliveries.createIndex({ lecturerId: 1, moduleCode: 1 }, { unique: true });
 db.moduleRegistrations.createIndex({ enrolmentId: 1, moduleCode: 1 }, { unique: true });
 
 db.students.insertMany([
@@ -40,7 +40,7 @@ db.courseModules.insertMany([
     { courseId: 2, moduleCode: "CT6049" }
 ]);
 
-db.moduleDelivery.insertMany([
+db.moduleDeliveries.insertMany([
     { lecturerId: 501, moduleCode: "CT4001", year: 1 },
     { lecturerId: 502, moduleCode: "CT5002", year: 2 },
     { lecturerId: 502, moduleCode: "CT6049", year: 3 }
