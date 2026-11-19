@@ -4,6 +4,7 @@ import main.java.dao.*;
 
 // provides database-independent access to all dao objects
 public interface DAOFactory {
+    // choose the concrete database family without exposing it to the service.
     // selects a factory for the requested backend
     static DAOFactory forBackend(String backend) {
         if (backend == null || backend.isBlank()) {

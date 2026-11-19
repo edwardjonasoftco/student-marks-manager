@@ -1,5 +1,6 @@
 package main.java.model;
 
+// represents a module offered by one or more courses.
 public class Module {
     private String moduleCode;
     private String title;

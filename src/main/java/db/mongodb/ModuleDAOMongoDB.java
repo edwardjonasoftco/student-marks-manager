@@ -11,6 +11,7 @@ import main.java.model.Module;
 import java.util.ArrayList;
 import java.util.List;
 
+// stores module definitions and maps them to domain objects.
 public class ModuleDAOMongoDB implements ModuleDAO {
 
     private final MongoCollection<Document> modules;
@@ -43,6 +44,7 @@ public class ModuleDAOMongoDB implements ModuleDAO {
     @Override
     public List<Module> getAllModules() {
         try {
+            // sort module codes for predictable selector values.
             List<Module> result = new ArrayList<>();
             for (Document document : modules.find().sort(Sorts.ascending("moduleCode"))) {
                 result.add(mapModule(document));
@@ -54,6 +56,7 @@ public class ModuleDAOMongoDB implements ModuleDAO {
     }
 
     private Module mapModule(Document document) {
+        // translate mongodb field names into the module model.
         return new Module(
                 document.getString("moduleCode"),
                 document.getString("title"),

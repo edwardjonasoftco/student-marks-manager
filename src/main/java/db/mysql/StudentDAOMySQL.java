@@ -12,6 +12,7 @@ public class StudentDAOMySQL implements StudentDAO {
     // save a new student in the database
     @Override
     public void saveStudent(Student student) {
+        // save the nullable date without converting it to a placeholder value.
         // define the parameterized insert query
         String sql = """
                 INSERT INTO Student (student_ID, first_name, last_name, email, date_of_birth)
@@ -36,6 +37,7 @@ public class StudentDAOMySQL implements StudentDAO {
 
     @Override
     public Student getStudentById(int studentId) {
+        // use the primary key for service-layer existence checks.
         // prepare the student lookup statement
         String sql = """
                 SELECT student_ID, first_name, last_name, email, date_of_birth
@@ -62,6 +64,7 @@ public class StudentDAOMySQL implements StudentDAO {
 
     @Override
     public List<Student> getAllStudents() {
+        // return students in id order for stable ui selectors.
         // prepare the student list statement in id order
         String sql = """
                 SELECT student_ID, first_name, last_name, email, date_of_birth

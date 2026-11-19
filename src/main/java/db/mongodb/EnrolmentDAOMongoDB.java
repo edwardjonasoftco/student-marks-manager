@@ -11,6 +11,7 @@ import main.java.model.Enrolment;
 import java.util.ArrayList;
 import java.util.List;
 
+// stores enrolments linking students to courses.
 public class EnrolmentDAOMongoDB implements EnrolmentDAO {
 
     private final MongoCollection<Document> enrolments;
@@ -44,6 +45,7 @@ public class EnrolmentDAOMongoDB implements EnrolmentDAO {
     @Override
     public List<Enrolment> getAllEnrolments() {
         try {
+            // return identifiers in the same order as the mysql dao.
             List<Enrolment> result = new ArrayList<>();
             for (Document document : enrolments.find().sort(Sorts.ascending("enrolmentId"))) {
                 result.add(mapEnrolment(document));
@@ -55,6 +57,7 @@ public class EnrolmentDAOMongoDB implements EnrolmentDAO {
     }
 
     private Enrolment mapEnrolment(Document document) {
+        // keep document-to-model conversion in one place.
         return new Enrolment(
                 document.getInteger("enrolmentId"),
                 document.getInteger("studentId"),

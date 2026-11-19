@@ -3,7 +3,8 @@ package main.java.service;
 import main.java.dao.*;
 import main.java.db.mysql.*;
 
-// concrete factory for MySQL database backend
+// concrete factory for mysql database backend
+// creates the mysql implementations behind the shared dao interfaces.
 public class MySQLDAOFactory implements DAOFactory {
 
     @Override

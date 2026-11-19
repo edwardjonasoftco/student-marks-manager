@@ -1,5 +1,6 @@
 package main.java.model;
 
+// links a student to a course and academic year.
 public class Enrolment {
     private int enrolmentId;
     private int studentId;

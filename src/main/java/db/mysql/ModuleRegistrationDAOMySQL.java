@@ -12,6 +12,7 @@ public class ModuleRegistrationDAOMySQL implements ModuleRegistrationDAO {
 
     @Override
     public void registerStudentToModule(int enrolmentId, String moduleCode, int year) {
+        // create an unmarked attempt; marks are entered separately by a lecturer.
         // define the parameterized registration query
         String sql = """
                 INSERT INTO Module_Registration (enrolment_id, module_code, year, mark)
@@ -35,6 +36,7 @@ public class ModuleRegistrationDAOMySQL implements ModuleRegistrationDAO {
 
     @Override
     public void enterMark(int lecturerId, int studentId, String moduleCode, int mark) {
+        // update only registrations delivered by the supplied lecturer.
         // define the parameterized mark update query
         String sql = """
                 UPDATE Module_Registration mr
@@ -67,6 +69,7 @@ public class ModuleRegistrationDAOMySQL implements ModuleRegistrationDAO {
 
     @Override
     public List<ModuleRegistration> getRegistrationsByEnrolment(int enrolmentId) {
+        // order results by academic year and module for readable reports.
         // define the query used to retrieve an enrolment's registrations
         String sql = """
                 SELECT enrolment_id, module_code, year, mark

@@ -1,5 +1,6 @@
 package main.java.model;
 
+// represents a course available for enrolment.
 public class Course {
     private int courseId;
     private String courseName;

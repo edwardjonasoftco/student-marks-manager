@@ -1,5 +1,6 @@
 package main.java.model;
 
+// records a student's module attempt and optional mark.
 public class ModuleRegistration {
     private int enrollmentId;
     private String moduleCode;

@@ -16,6 +16,7 @@ import java.util.Map;
 
 public class StudentMarksFrame extends JFrame {
 
+    // keep presentation styling consistent across the workflow tabs.
     // application-wide colour palette
     private static final Color BACKGROUND = new Color(245, 247, 250);
     private static final Color CARD_BACKGROUND = Color.WHITE;
@@ -26,7 +27,7 @@ public class StudentMarksFrame extends JFrame {
 
     private StudentMarksService service;
 
-    //  UI components that need to be updated when the backend changes
+    // ui components that need updating when the backend changes
     private final JLabel statusLabel = new JLabel();
     private final JComboBox<String> backendSelector = new JComboBox<>(new String[]{"MySQL", "MongoDB"});
     private final JComboBox<Integer> enrolmentStudentSelector = new JComboBox<>();
@@ -268,6 +269,7 @@ public class StudentMarksFrame extends JFrame {
     }
 
     private void setBackend(String backend) {
+        // rebuild the service so every operation uses the selected backend.
         // create the application service for one database backend
         try {
             service = StudentMarksService.forBackend(backend.toLowerCase());
@@ -347,6 +349,7 @@ public class StudentMarksFrame extends JFrame {
 
     // refresh the values in all selectors from the database
     private void refreshSelectors() {
+        // reload choices after writes or backend changes.
         try {
             replaceItems(enrolmentStudentSelector, service.getAllStudents().stream()
                     .map(Student::getStudentId).toList());

@@ -14,6 +14,7 @@ public class ModuleDAOMySQL implements ModuleDAO {
 
     @Override
     public void saveModule(Module module) {
+        // store the module definition used by registrations.
         String sql = """
                 INSERT INTO Module (module_code, title, cat_points)
                 VALUES (?, ?, ?)
@@ -32,6 +33,7 @@ public class ModuleDAOMySQL implements ModuleDAO {
 
     @Override
     public Module getModuleByCode(String moduleCode) {
+        // use the module code as the natural lookup key.
         String sql = """
                 SELECT module_code, title, cat_points
                 FROM Module
@@ -59,6 +61,7 @@ public class ModuleDAOMySQL implements ModuleDAO {
 
     @Override
     public List<Module> getAllModules() {
+        // sort codes so module selectors are predictable.
         String sql = """
                 SELECT module_code, title, cat_points
                 FROM Module

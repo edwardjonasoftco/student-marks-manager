@@ -2,6 +2,7 @@ package main.java.model;
 
 import java.time.LocalDate;
 
+// represents a student held by either database backend.
 public class Student {
     private int studentId;
     private String firstName;
@@ -12,7 +13,7 @@ public class Student {
     // default constructor
     public Student() {}
 
-    //parameter constructor
+    // parameter constructor
     public Student(int studentId, String firstName, String lastName, String email,  LocalDate dob) {
         this.studentId = studentId;
         this.firstName = firstName;
@@ -21,7 +22,7 @@ public class Student {
         this.dob = dob;
     }
 
-    //getters and setters
+    // getters and setters
     public int getStudentId() { return studentId; }
     public void setStudentId(int studentId) { this.studentId = studentId; }
 

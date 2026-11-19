@@ -7,6 +7,7 @@ import javax.swing.UIManager;
 public class Application {
     // launch the user interface on the event dispatch thread
     public static void main(String[] args) {
+        // create swing components on the event dispatch thread.
         SwingUtilities.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());

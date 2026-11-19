@@ -1,12 +1,13 @@
 package main.java.model;
 
+// represents a lecturer who can deliver modules.
 public class Lecturer {
     private int lecturerId;
     private String lecturerFirstName;
     private String lecturerLastName;
     private String lecturerEmail;
 
-    //default con
+    // default constructor
     public Lecturer() {}
 
     public Lecturer(int lecturerId, String lecturerFirstName, String lecturerLastName, String lecturerEmail) {
@@ -16,7 +17,7 @@ public class Lecturer {
         this.lecturerEmail = lecturerEmail;
     }
 
-    // setters and connectors
+    // getters and setters
     public int getLecturerId() { return lecturerId; }
     public void setLecturerId(int lecturerId) { this.lecturerId = lecturerId; }
 

@@ -13,6 +13,7 @@ public class ReportDAOMySQL implements ReportDAO {
 
     @Override
     public List<ModuleRegistration> getStudentResults(int studentId) {
+        // join through enrolment because registrations do not store student ids.
         // define the query used to retrieve a student's module results
         String sql = """
                 SELECT mr.enrolment_id, mr.module_code, mr.year, mr.mark
@@ -48,6 +49,7 @@ public class ReportDAOMySQL implements ReportDAO {
 
     @Override
     public List<Map<String, Object>> getCoursePassReport() {
+        // count distinct students who have at least one passing module mark.
         // define the query used to count passed students by course and year
         String sql = """
                 SELECT c.course_id, c.course_name, e.academicYear AS academic_year,

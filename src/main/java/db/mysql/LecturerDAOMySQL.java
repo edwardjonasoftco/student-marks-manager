@@ -14,6 +14,7 @@ public class LecturerDAOMySQL implements LecturerDAO {
 
     @Override
     public void saveLecturer(Lecturer lecturer) {
+        // persist the lecturer fields using bound parameters.
         String sql = """
                 INSERT INTO Lecturer (lecturer_id, first_name, last_name, email)
                 VALUES (?, ?, ?, ?)
@@ -33,6 +34,7 @@ public class LecturerDAOMySQL implements LecturerDAO {
 
     @Override
     public Lecturer getLecturerById(int lecturerId) {
+        // use a single-row lookup when validating mark entry.
         String sql = """
                 SELECT lecturer_id, first_name, last_name, email
                 FROM Lecturer
@@ -61,6 +63,7 @@ public class LecturerDAOMySQL implements LecturerDAO {
 
     @Override
     public List<Lecturer> getAllLecturers() {
+        // keep selector ordering stable across backends.
         String sql = """
                 SELECT lecturer_id, first_name, last_name, email
                 FROM Lecturer

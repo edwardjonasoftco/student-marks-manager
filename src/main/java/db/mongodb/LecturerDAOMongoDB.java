@@ -11,6 +11,7 @@ import main.java.model.Lecturer;
 import java.util.ArrayList;
 import java.util.List;
 
+// stores lecturer records used to authorise mark entry.
 public class LecturerDAOMongoDB implements LecturerDAO {
 
     private final MongoCollection<Document> lecturers;
@@ -44,6 +45,7 @@ public class LecturerDAOMongoDB implements LecturerDAO {
     @Override
     public List<Lecturer> getAllLecturers() {
         try {
+            // keep lecturer selectors stable across database backends.
             List<Lecturer> result = new ArrayList<>();
             for (Document document : lecturers.find().sort(Sorts.ascending("lecturerId"))) {
                 result.add(mapLecturer(document));
@@ -55,6 +57,7 @@ public class LecturerDAOMongoDB implements LecturerDAO {
     }
 
     private Lecturer mapLecturer(Document document) {
+        // isolate field mapping from the query methods.
         return new Lecturer(
                 document.getInteger("lecturerId"),
                 document.getString("firstName"),

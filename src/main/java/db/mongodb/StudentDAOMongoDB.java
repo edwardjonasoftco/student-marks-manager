@@ -12,11 +12,13 @@ import java.util.ArrayList;
 import main.java.dao.StudentDAO;
 import main.java.model.Student;
 
+// stores student documents and maps them to domain objects.
 public class StudentDAOMongoDB implements StudentDAO {
     private final MongoConnectionManager connectionManager;
     private final MongoCollection<Document> students;
 
     public StudentDAOMongoDB() {
+        // reuse the shared client while keeping the collection local to this dao.
         this.connectionManager = MongoConnectionManager.getInstance();
         this.students = connectionManager.getDatabase().getCollection("students");
     }
@@ -47,6 +49,7 @@ public class StudentDAOMongoDB implements StudentDAO {
     @Override
     public List<Student> getAllStudents() {
         try {
+            // match the ordered results returned by the mysql implementation.
             List<Student> result = new ArrayList<>();
             for (Document document : students.find().sort(Sorts.ascending("studentId"))) {
                 result.add(mapStudent(document));
@@ -58,6 +61,7 @@ public class StudentDAOMongoDB implements StudentDAO {
     }
 
     private Student mapStudent(Document document) {
+        // convert the stored iso date back into the domain date type.
         String dateOfBirth = document.getString("dob");
         return new Student(
                 document.getInteger("studentId"),

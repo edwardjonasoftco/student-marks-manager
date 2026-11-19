@@ -3,6 +3,7 @@ package main.java.dao;
 import main.java.model.ModuleRegistration;
 import java.util.List;
 
+// defines registration and mark persistence operations.
 public interface ModuleRegistrationDAO {
     // registers an enrolled student to a specific module.
     void registerStudentToModule(int enrolmentId, String moduleCode, int year);

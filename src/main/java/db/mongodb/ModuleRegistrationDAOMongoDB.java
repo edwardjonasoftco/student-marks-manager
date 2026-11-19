@@ -13,6 +13,7 @@ import main.java.model.ModuleRegistration;
 import java.util.ArrayList;
 import java.util.List;
 
+// stores registrations and applies marks to matching module attempts.
 public class ModuleRegistrationDAOMongoDB implements ModuleRegistrationDAO {
 
     private final MongoCollection<Document> moduleRegistrations;
@@ -20,6 +21,7 @@ public class ModuleRegistrationDAOMongoDB implements ModuleRegistrationDAO {
     private final MongoCollection<Document> moduleDeliveries;
 
     public ModuleRegistrationDAOMongoDB() {
+        // keep related collections available for the mark update lookup.
         moduleRegistrations = MongoConnectionManager.getInstance().getDatabase()
                 .getCollection("moduleRegistrations");
         enrolments = MongoConnectionManager.getInstance().getDatabase().getCollection("enrolments");
@@ -42,6 +44,7 @@ public class ModuleRegistrationDAOMongoDB implements ModuleRegistrationDAO {
     @Override
     public void enterMark(int lecturerId, int studentId, String moduleCode, int mark) {
         try {
+            // resolve the student's enrolments before updating their registration.
             List<Integer> enrolmentIds = new ArrayList<>();
             for (Document enrolment : enrolments.find(Filters.eq("studentId", studentId))) {
                 enrolmentIds.add(enrolment.getInteger("enrolmentId"));
@@ -61,6 +64,7 @@ public class ModuleRegistrationDAOMongoDB implements ModuleRegistrationDAO {
                         + moduleCode + " for student " + studentId);
             }
             UpdateResult result = moduleRegistrations.updateMany(
+                    // match the student's registration to the lecturer's delivery year.
                     Filters.and(
                             Filters.in("enrolmentId", enrolmentIds),
                             Filters.eq("moduleCode", moduleCode),
@@ -82,6 +86,7 @@ public class ModuleRegistrationDAOMongoDB implements ModuleRegistrationDAO {
     @Override
     public List<ModuleRegistration> getRegistrationsByEnrolment(int enrolmentId) {
         try {
+            // return registrations in academic order for consistent reports.
             List<ModuleRegistration> result = new ArrayList<>();
             for (Document document : moduleRegistrations.find(Filters.eq("enrolmentId", enrolmentId))
                     .sort(Sorts.orderBy(Sorts.ascending("year"), Sorts.ascending("moduleCode")))) {

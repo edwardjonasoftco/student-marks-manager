@@ -11,12 +11,14 @@ import main.java.model.Course;
 import java.util.ArrayList;
 import java.util.List;
 
+// stores courses and checks their module relationships in mongodb.
 public class CourseDAOMongoDB implements CourseDAO {
 
     private final MongoCollection<Document> courses;
     private final MongoCollection<Document> courseModules;
 
     public CourseDAOMongoDB() {
+        // keep each collection reference ready for the dao operations.
         courses = MongoConnectionManager.getInstance().getDatabase().getCollection("courses");
         courseModules = MongoConnectionManager.getInstance().getDatabase().getCollection("courseModules");
     }
@@ -35,6 +37,7 @@ public class CourseDAOMongoDB implements CourseDAO {
     @Override
     public List<Course> getAllCourses() {
         try {
+            // sort by identifier so both backends return a stable order.
             List<Course> result = new ArrayList<>();
             for (Document document : courses.find().sort(Sorts.ascending("courseId"))) {
                 result.add(new Course(
@@ -52,6 +55,7 @@ public class CourseDAOMongoDB implements CourseDAO {
     @Override
     public boolean hasModule(int courseId, String moduleCode) {
         try {
+            // a matching relationship document proves the module belongs to the course.
             return courseModules.find(Filters.and(
                     Filters.eq("courseId", courseId),
                     Filters.eq("moduleCode", moduleCode)

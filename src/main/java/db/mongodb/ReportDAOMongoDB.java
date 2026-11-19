@@ -10,6 +10,7 @@ import main.java.model.ModuleRegistration;
 
 import java.util.*;
 
+// builds reports by combining related mongodb collections in memory.
 public class ReportDAOMongoDB implements ReportDAO {
 
     private final MongoConnectionManager connectionManager;
@@ -27,6 +28,7 @@ public class ReportDAOMongoDB implements ReportDAO {
     @Override
     public List<ModuleRegistration> getStudentResults(int studentId) {
         try {
+            // resolve enrolments first because registrations store enrolment ids.
             List<Integer> enrolmentIds = new ArrayList<>();
             for (Document enrolment : enrolments.find(Filters.eq("studentId", studentId))) {
                 enrolmentIds.add(enrolment.getInteger("enrolmentId"));
@@ -56,6 +58,7 @@ public class ReportDAOMongoDB implements ReportDAO {
     @Override
     public List<Map<String, Object>> getCoursePassReport() {
         try {
+            // cache related documents so the report can perform its joins locally.
             Map<Integer, Document> courseDocuments = new HashMap<>();
             for (Document course : courses.find().sort(Sorts.ascending("courseId"))) {
                 courseDocuments.put(course.getInteger("courseId"), course);
@@ -68,6 +71,7 @@ public class ReportDAOMongoDB implements ReportDAO {
 
             Map<ReportKey, Set<Integer>> passedStudents = new HashMap<>();
             for (Document registration : moduleRegistrations.find()) {
+                // count each student once per course and academic year.
                 Integer mark = registration.getInteger("mark");
                 if (mark == null || mark < 40) {
                     continue;

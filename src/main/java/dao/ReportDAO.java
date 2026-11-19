@@ -4,6 +4,7 @@ import main.java.model.ModuleRegistration;
 import java.util.List;
 import java.util.Map;
 
+// defines the application's reporting queries.
 public interface ReportDAO {
     // first report displays an individual student's results across all their registered modules.
     List<ModuleRegistration> getStudentResults(int studentId);

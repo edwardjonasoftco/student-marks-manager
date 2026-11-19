@@ -63,6 +63,7 @@ public class CourseDAOMySQL implements CourseDAO {
 
     @Override
     public boolean hasModule(int courseId, String moduleCode) {
+        // verify the course-module relationship before registration.
         String sql = """
                 SELECT 1
                 FROM Course_Module

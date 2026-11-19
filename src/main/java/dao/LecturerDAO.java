@@ -4,6 +4,7 @@ import main.java.model.Lecturer;
 
 import java.util.List;
 
+// defines lecturer persistence operations.
 public interface LecturerDAO {
     void saveLecturer(Lecturer lecturer);
 

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 public class StudentMarksService {
+    // centralise business rules so both database backends behave alike.
     private final StudentDAO studentDAO;
     private final CourseDAO courseDAO;
     private final ModuleDAO moduleDAO;
@@ -64,6 +65,7 @@ public class StudentMarksService {
 
     // verify the enrolment and module before registering the student
     public void registerStudentToModule(int enrolmentId, String moduleCode, int year) {
+        // validate the course relationship before creating the registration.
         requirePositive(enrolmentId, "enrolment id");
         requirePositive(year, "year");
         String code = requireText(moduleCode, "module code");
@@ -83,6 +85,7 @@ public class StudentMarksService {
 
     // validate the mark and referenced records before updating it
     public void enterMark(int lecturerId, int studentId, String moduleCode, int mark) {
+        // validate identity and range before delegating the update to the dao.
         requirePositive(lecturerId, "lecturer id");
         requirePositive(studentId, "student id");
         String code = requireText(moduleCode, "module code");
