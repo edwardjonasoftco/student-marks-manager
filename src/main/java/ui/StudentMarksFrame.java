@@ -9,11 +9,19 @@ import main.java.model.Student;
 import main.java.service.StudentMarksService;
 
 import javax.swing.*;
+import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.*;
 import java.util.List;
 import java.util.Map;
 
 public class StudentMarksFrame extends JFrame {
+
+    private static final Color BACKGROUND = new Color(245, 247, 250);
+    private static final Color CARD_BACKGROUND = Color.WHITE;
+    private static final Color PRIMARY = new Color(35, 83, 145);
+    private static final Color PRIMARY_DARK = new Color(27, 62, 108);
+    private static final Color BORDER = new Color(214, 220, 229);
+    private static final Color TEXT = new Color(38, 45, 56);
 
     private StudentMarksService service;
 
@@ -31,11 +39,11 @@ public class StudentMarksFrame extends JFrame {
     private boolean selectorsReady;
 
     public StudentMarksFrame() {
-        // configure the main application window
-        super("student marks manager");
+        super("Student Marks Manager");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(900, 600));
         setLocationByPlatform(true);
+        getContentPane().setBackground(BACKGROUND);
 
         initialiseBackend();
         add(buildHeader(), BorderLayout.NORTH);
@@ -45,23 +53,37 @@ public class StudentMarksFrame extends JFrame {
     }
 
     private JPanel buildHeader() {
-        // provide backend selection and connection status
         JPanel header = new JPanel(new BorderLayout(12, 0));
-        header.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        header.setBackground(PRIMARY_DARK);
+        header.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
-        JPanel backendPanel = new JPanel(new GridLayout(1, 2, 8, 0));
-        backendPanel.add(new JLabel("database:"));
+        JPanel backendPanel = new JPanel(new GridLayout(1, 2, 10, 0));
+        backendPanel.setOpaque(false);
+        JLabel databaseLabel = new JLabel("Database");
+        databaseLabel.setForeground(Color.WHITE);
+        databaseLabel.setFont(databaseLabel.getFont().deriveFont(Font.BOLD));
+        backendPanel.add(databaseLabel);
+        styleSelector(backendSelector);
         backendPanel.add(backendSelector);
         backendSelector.addActionListener(event -> switchBackend());
 
+        JLabel title = new JLabel("Student Marks Manager");
+        title.setForeground(Color.WHITE);
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 18f));
+
         header.add(backendPanel, BorderLayout.WEST);
-        header.add(statusLabel, BorderLayout.CENTER);
+        header.add(title, BorderLayout.CENTER);
+        statusLabel.setForeground(new Color(225, 235, 248));
+        header.add(statusLabel, BorderLayout.EAST);
         return header;
     }
 
     private JTabbedPane buildTabs() {
         // group the application workflows into tabs
         JTabbedPane tabs = new JTabbedPane();
+        tabs.setFont(tabs.getFont().deriveFont(Font.BOLD, 13f));
+        tabs.setBackground(BACKGROUND);
+        tabs.setForeground(TEXT);
         tabs.addTab("student enrolment", buildEnrolmentTab());
         tabs.addTab("module registration", buildRegistrationTab());
         tabs.addTab("mark entry", buildMarkTab());
@@ -72,6 +94,7 @@ public class StudentMarksFrame extends JFrame {
     private JPanel buildEnrolmentTab() {
         // create student and enrolment entry forms
         JPanel panel = new JPanel(new GridLayout(1, 2, 12, 0));
+        panel.setBackground(BACKGROUND);
         panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         JTextField studentId = hintField("1001");
@@ -161,10 +184,13 @@ public class StudentMarksFrame extends JFrame {
     private JPanel buildReportsTab() {
         // create controls for both reports
         JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBackground(BACKGROUND);
         panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         JPanel controls = new JPanel(new GridLayout(1, 5, 8, 0));
+        controls.setBackground(BACKGROUND);
         controls.add(new JLabel("student id:"));
+        styleSelector(reportStudentSelector);
         controls.add(reportStudentSelector);
         JButton studentReport = new JButton("student results");
         studentReport.addActionListener(event -> runAction(this::showStudentReport, "student report loaded"));
@@ -175,6 +201,10 @@ public class StudentMarksFrame extends JFrame {
         panel.add(controls, BorderLayout.NORTH);
 
         reportOutput.setEditable(false);
+        reportOutput.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        reportOutput.setForeground(TEXT);
+        reportOutput.setBackground(Color.WHITE);
+        reportOutput.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         reportOutput.setLineWrap(true);
         reportOutput.setWrapStyleWord(true);
         panel.add(new JScrollPane(reportOutput), BorderLayout.CENTER);
@@ -244,7 +274,15 @@ public class StudentMarksFrame extends JFrame {
 
     private JPanel createForm(String title) {
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder(title));
+        form.setBackground(CARD_BACKGROUND);
+        form.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(BORDER),
+                title,
+                javax.swing.border.TitledBorder.LEFT,
+                javax.swing.border.TitledBorder.TOP,
+                form.getFont().deriveFont(Font.BOLD, 13f),
+                PRIMARY
+        ));
         return form;
     }
 
@@ -278,13 +316,18 @@ public class StudentMarksFrame extends JFrame {
     }
 
     private void addField(JPanel form, String label, JComponent field) {
+        if (field instanceof JComboBox<?>) {
+            styleSelector((JComboBox<?>) field);
+        }
         int row = form.getComponentCount() / 2;
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.insets = new Insets(5, 5, 5, 5);
         constraints.anchor = GridBagConstraints.WEST;
         constraints.gridx = 0;
         constraints.gridy = row;
-        form.add(new JLabel(label + ":"), constraints);
+        JLabel fieldLabel = new JLabel(label + ":");
+        fieldLabel.setForeground(TEXT);
+        form.add(fieldLabel, constraints);
         constraints.gridx = 1;
         constraints.weightx = 1;
         constraints.fill = GridBagConstraints.HORIZONTAL;
@@ -339,6 +382,7 @@ public class StudentMarksFrame extends JFrame {
     }
 
     private void addButton(JPanel form, JButton button) {
+        styleButton(button);
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.insets = new Insets(8, 5, 5, 5);
         constraints.gridx = 1;
@@ -349,6 +393,7 @@ public class StudentMarksFrame extends JFrame {
 
     private JPanel wrap(JPanel content) {
         JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.setBackground(BACKGROUND);
         wrapper.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         wrapper.add(content, BorderLayout.NORTH);
         return wrapper;
@@ -389,5 +434,23 @@ public class StudentMarksFrame extends JFrame {
             message += "\n\nreason: " + cause.getMessage();
         }
         JOptionPane.showMessageDialog(this, message, "operation failed", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private void styleButton(JButton button) {
+        button.setUI(new BasicButtonUI());
+        button.setForeground(Color.WHITE);
+        button.setBackground(PRIMARY);
+        button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setBorderPainted(false);
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        button.setFont(button.getFont().deriveFont(Font.BOLD));
+    }
+
+    private void styleSelector(JComboBox<?> selector) {
+        selector.setFont(selector.getFont().deriveFont(Font.PLAIN, 13f));
+        selector.setBackground(Color.WHITE);
+        selector.setForeground(TEXT);
     }
 }
