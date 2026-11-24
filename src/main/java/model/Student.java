@@ -38,6 +38,6 @@ public class Student {
     public LocalDate getDob() {return dob;}
     public void setDob(LocalDate dob) {this.dob = dob;}
 
-    //when display full name in UI
+    // expose the combined name used by the ui
     public String getFullName() {return firstName + " " + lastName;}
 }

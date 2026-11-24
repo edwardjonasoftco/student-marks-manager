@@ -36,15 +36,22 @@ public class ModuleRegistrationDAOMySQL implements ModuleRegistrationDAO {
 
     @Override
     public void enterMark(int lecturerId, int studentId, String moduleCode, int mark) {
-        // update only registrations delivered by the supplied lecturer.
-        // define the parameterized mark update query
+        // update the mark for a specific student's registration in a specific module.
         String sql = """
-                UPDATE Module_Registration mr
-                JOIN Enrolment e ON e.enrolment_id = mr.enrolment_id
-                JOIN Module_Delivery md ON md.module_code = mr.module_code
-                    AND md.year = mr.year
-                SET mr.mark = ?
-                WHERE md.lecturer_id = ? AND e.student_id = ? AND mr.module_code = ?
+                UPDATE Module_Registration
+                SET mark = ?
+                WHERE module_code = ?
+                AND EXISTS (
+                    SELECT 1 FROM Enrolment
+                    WHERE Enrolment.enrolment_id = Module_Registration.enrolment_id
+                    AND Enrolment.student_id = ?
+                )
+                AND EXISTS (
+                    SELECT 1 FROM Module_Delivery
+                    WHERE Module_Delivery.module_code = Module_Registration.module_code
+                    AND Module_Delivery.year = Module_Registration.year
+                    AND Module_Delivery.lecturer_id = ?
+                )
                 """;
 
         // reuse the connection pattern for the mark update
@@ -52,9 +59,9 @@ public class ModuleRegistrationDAOMySQL implements ModuleRegistrationDAO {
              PreparedStatement statement = connection.prepareStatement(sql)) {
             // bind the mark and registration identifiers to the query
             statement.setInt(1, mark);
-            statement.setInt(2, lecturerId);
+            statement.setString(2, moduleCode);
             statement.setInt(3, studentId);
-            statement.setString(4, moduleCode);
+            statement.setInt(4, lecturerId);
             if (statement.executeUpdate() == 0) {
                 throw new IllegalStateException("Lecturer " + lecturerId + " does not deliver module "
                         + moduleCode + " for student " + studentId);

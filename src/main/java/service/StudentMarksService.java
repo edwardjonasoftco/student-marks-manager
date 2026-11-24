@@ -75,6 +75,7 @@ public class StudentMarksService {
         if (moduleDAO.getModuleByCode(code) == null) {
             throw new IllegalArgumentException("module " + code + " does not exist");
         }
+        // verify that the module is part of the course associated with the enrolment.
         Enrolment enrolment = enrolmentDAO.getEnrolmentById(enrolmentId);
         if (!courseDAO.hasModule(enrolment.getCourseId(), code)) {
             throw new IllegalArgumentException("module " + code

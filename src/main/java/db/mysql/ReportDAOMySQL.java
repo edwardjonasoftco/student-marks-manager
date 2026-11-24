@@ -13,14 +13,17 @@ public class ReportDAOMySQL implements ReportDAO {
 
     @Override
     public List<ModuleRegistration> getStudentResults(int studentId) {
-        // join through enrolment because registrations do not store student ids.
+        // registrations link to students through enrolment.
         // define the query used to retrieve a student's module results
         String sql = """
-                SELECT mr.enrolment_id, mr.module_code, mr.year, mr.mark
-                FROM Module_Registration mr
-                JOIN Enrolment e ON e.enrolment_id = mr.enrolment_id
-                WHERE e.student_id = ?
-                ORDER BY mr.year, mr.module_code
+                SELECT enrolment_id, module_code, year, mark
+                FROM Module_Registration
+                WHERE enrolment_id IN (
+                    SELECT enrolment_id
+                    FROM Enrolment
+                    WHERE student_id = ?
+                )
+                ORDER BY year, module_code
                 """;
         List<ModuleRegistration> results = new ArrayList<>();
 
@@ -52,13 +55,15 @@ public class ReportDAOMySQL implements ReportDAO {
         // count distinct students who have at least one passing module mark.
         // define the query used to count passed students by course and year
         String sql = """
-                SELECT c.course_id, c.course_name, e.academicYear AS academic_year,
-                       COUNT(DISTINCT CASE WHEN mr.mark >= 40 THEN e.student_id END) AS students_passed
-                FROM Course c
-                LEFT JOIN Enrolment e ON e.course_id = c.course_id
-                LEFT JOIN Module_Registration mr ON mr.enrolment_id = e.enrolment_id
-                GROUP BY c.course_id, c.course_name, e.academicYear
-                ORDER BY c.course_id, e.academicYear
+                SELECT Course.course_id, Course.course_name, Enrolment.academicYear AS academic_year,
+                       COUNT(DISTINCT IF(Module_Registration.mark >= 40,
+                                         Enrolment.student_id, NULL)) AS students_passed
+                FROM Course
+                LEFT JOIN Enrolment ON Enrolment.course_id = Course.course_id
+                LEFT JOIN Module_Registration
+                    ON Module_Registration.enrolment_id = Enrolment.enrolment_id
+                GROUP BY Course.course_id, Course.course_name, Enrolment.academicYear
+                ORDER BY Course.course_id, Enrolment.academicYear
                 """;
         List<Map<String, Object>> report = new ArrayList<>();
 
